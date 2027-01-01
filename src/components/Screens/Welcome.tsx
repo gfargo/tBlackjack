@@ -1,9 +1,9 @@
-import { Box, Text, useApp } from 'ink'
+import { Box, Text } from 'ink'
 import { EnhancedSelectInput } from 'ink-enhanced-select-input'
 import Gradient from 'ink-gradient'
 import React from 'react'
+import { useQuit } from '../../utils/useQuit.js'
 import { BLACKJACK_BANNER } from './blackjackBanner.js'
-EnhancedSelectInput
 
 interface WelcomeProps {
   onStartGame: () => void
@@ -14,12 +14,14 @@ interface WelcomeProps {
 const GITHUB_DISCUSSION_URL =
   'https://github.com/gfargo/tBlackjack/discussions/3'
 
+const quitItem = { label: 'Quit', value: 'q', indicator: '♣', hotkey: 'q' }
+
 const Welcome: React.FC<WelcomeProps> = ({
   onStartGame,
   showHelp,
   onToggleHelp,
 }) => {
-  const { exit } = useApp()
+  const quit = useQuit()
   const [showMultiplayer, setShowMultiplayer] = React.useState(false)
 
   return (
@@ -61,7 +63,7 @@ const Welcome: React.FC<WelcomeProps> = ({
               <Text bold>Controls:</Text>
               <Text>• Press H to hit (get another card)</Text>
               <Text>• Press S to stand (end your turn)</Text>
-              <Text>• Press Q to quit the game</Text>
+              {quit && <Text>• Press Q to quit the game</Text>}
               <Text>• Press N for a new game when round is over</Text>
             </Box>
           </Box>
@@ -116,12 +118,7 @@ const Welcome: React.FC<WelcomeProps> = ({
               indicator: '♥',
               hotkey: 'h',
             },
-            {
-              label: 'Quit',
-              value: 'q',
-              indicator: '♣',
-              hotkey: 'q',
-            },
+            ...(quit ? [quitItem] : []),
           ]}
           onSelect={({ value }) => {
             if (value === 's') {
@@ -132,7 +129,7 @@ const Welcome: React.FC<WelcomeProps> = ({
               onToggleHelp()
               setShowMultiplayer(false)
             } else if (value === 'q') {
-              exit()
+              quit?.()
             }
           }}
         />
