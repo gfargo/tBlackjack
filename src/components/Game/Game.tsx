@@ -1,10 +1,11 @@
-import { Box, useApp, useInput } from 'ink'
+import { Box, useInput } from 'ink'
 import { createStandardDeck, useDeck, Zones } from 'ink-playing-cards'
 import type { TCard } from 'ink-playing-cards/dist/types'
 import React, { useCallback, useEffect, useState } from 'react'
 import { DealerMessages } from '../../utils/dealerMessages.js'
 import { evaluateHand } from '../../utils/handEvaluation.js'
 import type { GameState, GameStatistics } from '../../utils/types.js'
+import { useQuit } from '../../utils/useQuit.js'
 import { dealerPlay as playDealerTurn } from './dealerPlay.js'
 import GameControls from './GameControls.js'
 import GameFeedback from './GameFeedback.js'
@@ -12,7 +13,6 @@ import GameStatisticsDisplay from './GameStatistics.js'
 
 import GameStats from './GameStats.js'
 import Hand from './Hand.js'
-
 
 const DECK_RESHUFFLE_THRESHOLD = 0.25 // Reshuffle when 25% cards remain
 
@@ -403,14 +403,14 @@ const Game: React.FC = () => {
     }
   }
 
-  const { exit } = useApp()
+  const quit = useQuit()
 
   useInput((input, key) => {
     const { phase, playerOptions } = gameState
 
     // Global controls that should work in any state
     if (input === 'q') {
-      exit()
+      quit?.()
       return
     }
 
@@ -465,8 +465,9 @@ const Game: React.FC = () => {
 
       <GameControls
         gamePhase={gameState.phase}
-        remainingCards={deck.cards.length}
+        isQuitEnabled={Boolean(quit)}
         playerOptions={gameState.playerOptions}
+        remainingCards={deck.cards.length}
       />
 
       <GameStatisticsDisplay

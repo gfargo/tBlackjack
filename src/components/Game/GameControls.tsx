@@ -4,30 +4,34 @@ import chalk from 'chalk'
 import type { GamePhase, PlayerOptions } from '../../utils/types.js'
 
 interface GameControlsProps {
-  gamePhase: GamePhase
-  remainingCards: number
-  playerOptions?: PlayerOptions
+  readonly gamePhase: GamePhase
+  readonly isQuitEnabled: boolean
+  readonly remainingCards: number
+  readonly playerOptions?: PlayerOptions
 }
 
-const GameControls: React.FC<GameControlsProps> = ({ 
-  gamePhase, 
+const GameControls: React.FC<GameControlsProps> = ({
+  gamePhase,
+  isQuitEnabled,
   remainingCards,
-  playerOptions 
+  playerOptions,
 }) => {
+  const quitHint = isQuitEnabled
+    ? chalk.dim(`, or ${chalk.bold('Q')} to quit`)
+    : ''
+
   const renderPlayerControls = () => {
     if (!playerOptions) return null
 
     const controls: string[] = []
-    
+
     if (playerOptions.canHit) {
       controls.push(`${chalk.yellow.bold('H')} to hit`)
     }
-    
+
     if (playerOptions.canStand) {
       controls.push(`${chalk.yellow.bold('S')} to stand`)
     }
-    
-
 
     if (controls.length === 0) {
       return <Text>{playerOptions.reason || 'No actions available'}</Text>
@@ -37,10 +41,11 @@ const GameControls: React.FC<GameControlsProps> = ({
       <Text>
         Press {controls.join(', ')}
         {chalk.dim(` (${remainingCards} cards remaining)`)}
-        {chalk.dim(`, or ${chalk.bold('Q')} to quit`)}
+        {quitHint}
         {playerOptions.reason && (
           <Text>
-            {'\n'}{chalk.dim(playerOptions.reason)}
+            {'\n'}
+            {chalk.dim(playerOptions.reason)}
           </Text>
         )}
       </Text>
@@ -64,7 +69,7 @@ const GameControls: React.FC<GameControlsProps> = ({
     <Text>
       Press {chalk.yellow.bold('N')} for a new game
       {chalk.dim(` (${remainingCards} cards remaining)`)}
-      {chalk.dim(`, or ${chalk.bold('Q')} to quit`)}
+      {quitHint}
     </Text>
   )
 }
